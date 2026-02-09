@@ -1,0 +1,189 @@
+{
+  "kind": "build_request",
+  "title": "Implement v0 OpenClaw instance system (single-user, single-instance) with sessions, memory, provider config, logs, and UI dashboard",
+  "priority": "normal",
+  "requirements": [
+    {
+      "id": "REQ-14",
+      "text": "Add a v0 \"Controller\" API to the existing Motoko backend (single-actor) that supports a single-user, single-instance model with: (1) create/get instance metadata for the caller, and (2) an internal mapping from caller principal to instance identifier (logical instance, not a separate canister).",
+      "target": "backend",
+      "source": {
+        "messageIds": [
+          "msg-user"
+        ],
+        "quotes": [
+          "- Single user\n- Single OpenClaw instance\n- One instance canister per user\n- **Controller Canister**\n  - Minimal user/instance registry\n  - `create_instance` and `get_my_instance`"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Backend exposes callable methods equivalent to `create_instance()` and `get_my_instance()` for the authenticated caller (Internet Identity principal).",
+        "For v0, repeated calls to create/get return the same logical instance for the same caller.",
+        "The implementation does not require deploying additional backend canisters; it fits within the existing single Motoko actor.",
+        "Unauthorized callers are handled consistently with existing access control patterns (trap with clear error message)."
+      ]
+    },
+    {
+      "id": "REQ-15",
+      "text": "Implement a v0 \"Instance\" subsystem inside the existing Motoko backend that provides persistent data models and CRUD operations for: sessions, turns (messages), memory items, instance config (provider/gateway/local engine config), and rolling logs.",
+      "target": "backend",
+      "source": {
+        "messageIds": [
+          "msg-user"
+        ],
+        "quotes": [
+          "- **Instance Canister**\n  - Local AI heartbeat engine\n  - External model engine (HTTPS outcalls)\n  - Router (local vs external)\n  - Memory + sessions\n  - Config + logs\n\n### 3.1 Subsystems\n- MemoryStore\n- SessionStore\n- TurnStore\n- ConfigStore\n- LogsStore"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Backend defines explicit Motoko types for Session, Turn, MemoryItem, InstanceConfig (including ProviderConfig/GatewayConfig/LocalEngineConfig), LogEntry, MessageResponse, and TestResult (or closest Motoko equivalents) and returns them over Candid.",
+        "Sessions can be created and listed for the caller’s instance; turns are stored per session in order.",
+        "Memory items persist across sessions for the caller’s instance and can be listed; include at minimum id, content/value, createdAt, and optional pinned/deleted flags.",
+        "Logs are stored in a rolling manner (bounded by count and/or size) and can be fetched with pagination parameters (offset, limit)."
+      ]
+    },
+    {
+      "id": "REQ-16",
+      "text": "Add Instance public APIs to the Motoko backend (names can be idiomatic Motoko but must cover the following behaviors): init instance config, create session (optional title), list sessions, get session detail (including turns), send message, get memory, update provider config, test provider connection (placeholder), and get logs (offset/limit).",
+      "target": "backend",
+      "source": {
+        "messageIds": [
+          "msg-user"
+        ],
+        "quotes": [
+          "### 3.4 Public Canister API\nDefine and skeletonize:\n- `init_instance(config: InstanceConfig)`\n- `create_session(title?: string) -> Session`\n- `list_sessions() -> Session[]`\n- `get_session(session_id: string) -> SessionDetail`\n- `send_message(session_id: string, content: string) -> MessageResponse`\n- `get_memory() -> MemoryItem[]`\n- `update_provider_config(config: ProviderConfig)`\n- `test_provider_connection() -> TestResult`\n- `get_logs(offset: number, limit: number) -> LogEntry[]`"
+        ]
+      },
+      "acceptanceCriteria": [
+        "All listed APIs are available on the existing backend canister interface consumed by the React frontend actor.",
+        "`get_session` returns a session plus its turns (a SessionDetail type).",
+        "`send_message` appends a user turn, produces an assistant turn, persists both, and returns a MessageResponse containing the assistant message plus routing metadata (e.g., local vs external).",
+        "`test_provider_connection` returns a TestResult without exposing secrets; for v0 it may be a stub that validates config presence and returns a deterministic result.",
+        "`get_logs(offset, limit)` returns consistent slices and does not trap on out-of-range values."
+      ]
+    },
+    {
+      "id": "REQ-17",
+      "text": "Implement the v0 `send_message` flow in the Motoko backend with a built-in Local Heartbeat Engine and a Router that chooses between local and external responses. For v0, the External Model Engine can be a safe placeholder (no real outcalls) but must have the interface and error-handling shape needed for future HTTPS outcalls.",
+      "target": "backend",
+      "source": {
+        "messageIds": [
+          "msg-user"
+        ],
+        "quotes": [
+          "For `send_message`, implement the full flow:\n\n1. Append user turn.\n2. Build context (recent turns + top memory items).\n3. Call LocalHeartbeatEngine.\n4. If confident → use local answer.\n5. Else → call ExternalModelEngine via HTTPS outcall.\n6. Append assistant turn.\n7. Update memory using simple rules.\n8. Return response.\n\n- Built‑in local AI heartbeat engine\n- Strong memory + session management\n- One external model provider (OpenAI or Cloudflare AI Gateway)"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Local Heartbeat Engine produces (a) a candidate response and (b) a confidence score and/or decision flags.",
+        "Router uses a documented threshold/rule set to choose local vs external path; the decision is included in MessageResponse.",
+        "Context building uses a bounded window of recent turns plus a bounded selection of memory items (to keep payload sizes reasonable).",
+        "Memory update applies simple deterministic rules (e.g., if user message contains 'remember:' then store a MemoryItem; or if a message is pinned flag) and persists updates.",
+        "If/when the external path is taken in v0, the backend returns a structured error or placeholder response and logs the event, without trapping the canister."
+      ]
+    },
+    {
+      "id": "REQ-18",
+      "text": "Make v0 instance/session/memory/config/logs data upgrade-safe by persisting it in stable storage, and add conditional migration logic if the current project has existing stable state that would be impacted by introducing new stable variables.",
+      "target": "backend",
+      "source": {
+        "messageIds": [
+          "msg-user"
+        ],
+        "quotes": [
+          "- Strong memory + session management\n- Memory persists across sessions.\n- Use Azle-friendly stable patterns ... (stable memory layout)"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Instance/session/memory/config/logs state survives canister upgrades.",
+        "Existing product specification and user profile functionality continues to work after upgrade.",
+        "If a migration is required by the existing state shape, a backend/migration.mo is introduced per the project’s conditional migration policy; otherwise, no migration file is added.",
+        "No secrets (API keys) are ever returned by query methods; masked/omitted behavior is enforced at the API boundary."
+      ]
+    },
+    {
+      "id": "REQ-19",
+      "text": "Add a new React area for the v0 system UI with two screens: (1) Instances List (v0 shows a single instance) and (2) Instance Detail with tabs: Chat (sessions + conversation), Providers & Gateways (config form + test connection), Memory (list with pin/delete), Logs (paginated view).",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-user"
+        ],
+        "quotes": [
+          "### 4.2 Screens\n\n1. **Instances List**\n   - For v0, shows a single instance.\n   - Fields: name, status, last activity.\n   - Button: “Open”.\n\n2. **Instance Detail**\n   - Tabs:\n     - **Chat**\n     - **Providers & Gateways**\n     - **Memory**\n     - **Logs**"
+        ]
+      },
+      "acceptanceCriteria": [
+        "A new route is added in frontend/src/App.tsx for the v0 system UI (path name chosen consistently with existing routes).",
+        "Instances List page loads and displays the caller’s instance metadata by calling the backend controller API.",
+        "Instance Detail page allows selecting/creating sessions and sending messages; the conversation view updates with persisted turns.",
+        "Providers & Gateways tab supports viewing/updating provider config with API key input masked in the UI (never displayed in plain text after save).",
+        "Memory tab lists MemoryItems and supports pin/delete actions that persist.",
+        "Logs tab fetches logs with offset/limit and provides pagination controls."
+      ]
+    },
+    {
+      "id": "REQ-20",
+      "text": "Implement a small frontend API/client + React Query hook layer for the new v0 backend APIs (getMyInstance, listSessions, createSession, getSession, sendMessage, getMemory, updateProviderConfig, testProviderConnection, getLogs) using the existing authenticated actor pattern.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-user"
+        ],
+        "quotes": [
+          "### 4.3 API Integration\nDefine a small client layer:\n\n- `getMyInstance()`\n- `listSessions(instanceId)`\n- `createSession(instanceId)`\n- `sendMessage(instanceId, sessionId, content)`\n- `getMemory(instanceId)`\n- `updateProviderConfig(instanceId, config)`\n- `testProviderConnection(instanceId)`\n- `getLogs(instanceId, offset, limit)`"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Frontend uses the existing actor creation/auth flow (frontend/src/hooks/useActor.ts) without editing immutable paths.",
+        "All new calls are wrapped in React Query queries/mutations with consistent cache keys and invalidation after mutations (e.g., after sendMessage, invalidate getSession/listSessions; after updateProviderConfig, invalidate config/test status).",
+        "UI shows loading and error states for each tab (sessions, chat send, config test, logs pagination).",
+        "No backend method is called before the actor is ready (mirrors patterns in frontend/src/hooks/useQueries.ts)."
+      ]
+    },
+    {
+      "id": "REQ-21",
+      "text": "Add navigation entry in the global layout header to access the new v0 system UI, without disrupting existing marketing/spec routes and styling.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-user"
+        ],
+        "quotes": [
+          "Simple but solid UI"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Site header navigation (frontend/src/components/layout/SiteLayout.tsx) includes a link to the v0 system UI route.",
+        "Existing navigation items (Home, Product Spec, Pricing, Marketing, Visual Concepts) remain functional and visually consistent.",
+        "The new nav item highlights correctly using the existing active-route logic."
+      ]
+    }
+  ],
+  "constraints": [
+    "Backend must remain a single Motoko actor in backend/main.mo; do not introduce additional backend canisters or a multi-service architecture.",
+    "Do not implement TypeScript/Azle canisters; the platform only supports Motoko for backend logic.",
+    "Do not edit files under frontend immutablePaths (e.g., frontend/src/hooks/useInternetIdentity.ts(x), frontend/src/hooks/useActor.ts, frontend/src/main.tsx, frontend/src/components/ui). Compose new functionality around them.",
+    "Do not route any images through the backend; existing generated marketing images remain served from frontend/public/assets/generated.",
+    "All user-facing text added for the v0 UI must be in English."
+  ],
+  "nonGoals": [
+    "Implement real HTTPS outcalls to OpenAI or Cloudflare AI Gateway in this iteration (may be scaffolded/placeholder only).",
+    "Support multi-tenant, multi-instance, or multi-provider routing beyond the single-user/single-instance v0 model.",
+    "Implement skills marketplace, team access controls, webhook/messaging integrations, analytics/cost tracking, or auto-scaling/auto-upgrades (future work).",
+    "Replace or redesign existing Product Spec / Marketing / Pricing pages; they should remain intact."
+  ],
+  "imageRequirements": {
+    "required": [],
+    "edits": []
+  },
+  "userProfileUpdate": {
+    "goalsToAdd": [],
+    "goalsToRemove": [],
+    "preferencesToAdd": [],
+    "preferencesToRemove": [],
+    "miscToAdd": [],
+    "miscToRemove": [],
+    "fieldsToSet": {},
+    "fieldsToDelete": []
+  }
+}

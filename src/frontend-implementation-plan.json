@@ -1,0 +1,109 @@
+{
+  "kind": "implementation_plan",
+  "version": "1.0",
+  "title": "v0 System UI (Instances/Chat/Config/Memory/Logs) + React Query client layer",
+  "requirements": [
+    {
+      "id": "REQ-19",
+      "summary": "Add v0 System UI area with Instances List and Instance Detail (Chat, Providers & Gateways, Memory, Logs) screens.",
+      "acceptanceCriteria": [
+        "A new route is added in frontend/src/App.tsx for the v0 system UI (path name chosen consistently with existing routes).",
+        "Instances List page loads and displays the caller’s instance metadata by calling the backend controller API.",
+        "Instance Detail page allows selecting/creating sessions and sending messages; the conversation view updates with persisted turns.",
+        "Providers & Gateways tab supports viewing/updating provider config with API key input masked in the UI (never displayed in plain text after save).",
+        "Memory tab lists MemoryItems and supports pin/delete actions that persist.",
+        "Logs tab fetches logs with offset/limit and provides pagination controls."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/pages/V0/InstancesListPage.tsx",
+          "operation": "create",
+          "description": "Create the v0 Instances List screen (v0 shows a single instance) that loads instance metadata via the new v0 React Query hooks, renders name/status/last activity, and links to the Instance Detail screen. Use shadcn-ui building blocks (e.g., Card/Button) for consistent styling; verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/pages/V0/InstanceDetailPage.tsx",
+          "operation": "create",
+          "description": "Create the v0 Instance Detail screen with shadcn-ui Tabs for Chat, Providers & Gateways, Memory, and Logs. Each tab should render loading and error states driven by React Query hooks; verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/pages/V0/tabs/ChatTab.tsx",
+          "operation": "create",
+          "description": "Implement Chat tab UI: session list/select, create-session action, conversation/turns view, and send-message composer. After sending, refetch the selected session detail to show persisted turns. Use shadcn-ui components (e.g., ScrollArea, Input/Textarea, Button) where appropriate; verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/pages/V0/tabs/ProvidersGatewaysTab.tsx",
+          "operation": "create",
+          "description": "Implement Providers & Gateways tab: form to view/update provider config, and a \"Test connection\" action. Ensure API key is entered with a masked input and is never displayed in plain text after save (e.g., show placeholder/masked value). Use shadcn-ui form primitives (Input, Label, Button, Alert) as needed; verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/pages/V0/tabs/MemoryTab.tsx",
+          "operation": "create",
+          "description": "Implement Memory tab: list MemoryItems and provide pin/delete actions wired to backend mutations. Use shadcn-ui components (Table/List patterns, Buttons, Dialog/Confirm if desired) for consistent UI; verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/pages/V0/tabs/LogsTab.tsx",
+          "operation": "create",
+          "description": "Implement Logs tab: paginated log viewer that calls getLogs with offset/limit, provides next/prev (and/or page size) controls, and handles empty/loading/error states. Use shadcn-ui components (Table, Button) for layout; verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/pages/V0/components/RequireV0Auth.tsx",
+          "operation": "create",
+          "description": "Add an auth gate component for the v0 System UI that requires Internet Identity to be present before showing any v0 instance/session/memory/config/log data, per the authorization component guidance. Show an English sign-in required view with a login action; verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/pages/V0/components/LoginButton.tsx",
+          "operation": "create",
+          "description": "Create a reusable Login/Logout button for the v0 auth gate using the existing Internet Identity hook pattern (without modifying immutable auth/actor hooks). Ensure logout clears React Query cache (queryClient.clear()). Keep all user-facing text in English; verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "modify",
+          "description": "Wire the new v0 routes into the TanStack Router route tree, including (1) Instances List and (2) Instance Detail. Wrap v0 routes with RequireV0Auth so users must be logged in before v0 data loads. Ensure existing routes remain unchanged and functional."
+        }
+      ]
+    },
+    {
+      "id": "REQ-20",
+      "summary": "Implement frontend client + React Query hook layer for v0 backend APIs using the existing authenticated actor pattern.",
+      "acceptanceCriteria": [
+        "Frontend uses the existing actor creation/auth flow (frontend/src/hooks/useActor.ts) without editing immutable paths.",
+        "All new calls are wrapped in React Query queries/mutations with consistent cache keys and invalidation after mutations (e.g., after sendMessage, invalidate getSession/listSessions; after updateProviderConfig, invalidate config/test status).",
+        "UI shows loading and error states for each tab (sessions, chat send, config test, logs pagination).",
+        "No backend method is called before the actor is ready (mirrors patterns in frontend/src/hooks/useQueries.ts)."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/hooks/v0/useV0Queries.ts",
+          "operation": "create",
+          "description": "Create v0-specific React Query hooks/mutations (getMyInstance, listSessions, createSession, getSessionDetail, sendMessage, getMemory, updateProviderConfig, testProviderConnection, getLogs) that depend on useActor() and use enabled: !!actor && !actorFetching to avoid calls before the actor is ready. Include consistent cache keys and invalidate/refetch behavior after mutations."
+        },
+        {
+          "path": "frontend/src/api/v0Client.ts",
+          "operation": "create",
+          "description": "Add a small v0 client wrapper around the backend actor methods used by the v0 hooks to keep UI components thin. Ensure it only calls backend methods when an actor is provided (actor readiness enforced by hooks)."
+        },
+        {
+          "path": "frontend/src/backend.d.ts",
+          "operation": "modify",
+          "description": "Update frontend backend type declarations to include the v0 Controller methods (e.g., createInstance/getMyInstance) and any v0 UI-consumed types needed for instance metadata/config/test result shape, matching the updated backend candid after REQ-14..REQ-18. This keeps the v0 hook layer type-safe and aligned with the actor interface."
+        }
+      ]
+    },
+    {
+      "id": "REQ-21",
+      "summary": "Add a global header navigation entry linking to the v0 System UI without disrupting existing routes and styling.",
+      "acceptanceCriteria": [
+        "Site header navigation (frontend/src/components/layout/SiteLayout.tsx) includes a link to the v0 system UI route.",
+        "Existing navigation items (Home, Product Spec, Pricing, Marketing, Visual Concepts) remain functional and visually consistent.",
+        "The new nav item highlights correctly using the existing active-route logic."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/components/layout/SiteLayout.tsx",
+          "operation": "modify",
+          "description": "Add a new navigation item (e.g., \"System UI\") linking to the v0 route. Ensure it participates in the existing isActive() logic so it highlights consistently, and does not alter or remove existing nav items/styling."
+        }
+      ]
+    }
+  ]
+}

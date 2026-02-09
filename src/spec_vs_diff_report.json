@@ -1,0 +1,97 @@
+{
+  "kind": "spec_vs_diff_report",
+  "version": "1.0",
+  "generatedAt": "2026-02-09T18:16:38.545Z",
+  "summary": "Diff adds a new v0 System UI route area with tabs and a React Query hook layer for sessions/chat, memory, provider config update/test, and logs. Backend/main.mo shows new in-actor types and a per-user instance map scaffold, but the diff summary is truncated and does not evidence the required controller APIs, full instance subsystem APIs/behavior (routing/engine, memory rules, logs pagination safety), or upgrade-safe stable storage/migration work. Several frontend AC items are also not evidenced (instance metadata loaded from backend; memory pin/delete persistence; provider config masking after save and loading existing config).",
+  "missing_requirements": [
+    {
+      "id": "REQ-14",
+      "requirement": "Expose controller APIs equivalent to create_instance() and get_my_instance() that return stable per-caller instance metadata and map caller principal -> instance identifier; repeated calls return the same instance; unauthorized callers trap with clear message.",
+      "reason": "The diff summary for backend/main.mo is truncated and does not show any public methods resembling create_instance/get_my_instance, nor any explicit instance metadata or instance identifier mapping beyond an internal map scaffold.",
+      "evidence": [
+        "backend/main.mo (truncated)",
+        "frontend/src/pages/V0/InstancesListPage.tsx"
+      ]
+    },
+    {
+      "id": "REQ-15",
+      "requirement": "Define explicit Motoko types for Session, Turn, MemoryItem (with createdAt and optional pinned/deleted flags), InstanceConfig (including ProviderConfig/GatewayConfig/LocalEngineConfig), LogEntry, MessageResponse, and TestResult; implement persistent CRUD for sessions/turns/memory/config/logs with rolling logs and pagination.",
+      "reason": "backend/main.mo shows simplified types (e.g., MemoryItem only has id/content; InstanceConfig only provider/model/temperature; no GatewayConfig/LocalEngineConfig; no MessageResponse/TestResult types shown; logs pagination/rolling bounds not evidenced).",
+      "evidence": [
+        "backend/main.mo (truncated)",
+        "frontend/src/hooks/v0/useV0Queries.ts"
+      ]
+    },
+    {
+      "id": "REQ-16",
+      "requirement": "Provide public backend APIs covering: init instance config, create session (optional title), list sessions, get session detail (SessionDetail incl turns), send message (persist user+assistant turns and return MessageResponse w/ routing metadata), get memory, update provider config, test provider connection (stub), and get logs(offset, limit) with out-of-range safety.",
+      "reason": "Frontend calls methods like listSessions/getSessionDetail/createSession/sendMessage/getMemory/updateProviderConfig/testProviderConnection/getLogs, but the backend diff is truncated and does not show these public methods or required return shapes (SessionDetail/MessageResponse/TestResult) or out-of-range behavior for logs.",
+      "evidence": [
+        "backend/main.mo (truncated)",
+        "frontend/src/hooks/v0/useV0Queries.ts"
+      ]
+    },
+    {
+      "id": "REQ-17",
+      "requirement": "Implement send_message flow with Local Heartbeat Engine + Router (threshold/rules), bounded context window (turns + memory), deterministic memory update rules (e.g., 'remember:'), structured placeholder for external path without trapping, and logging of routing/external events.",
+      "reason": "No evidence in the truncated backend diff of a local engine, routing decision metadata in MessageResponse, bounded context building, deterministic memory update rules, or structured external placeholder behavior with logging.",
+      "evidence": [
+        "backend/main.mo (truncated)"
+      ]
+    },
+    {
+      "id": "REQ-18",
+      "requirement": "Make instance/session/memory/config/logs upgrade-safe via stable storage; add conditional migration logic if needed; ensure existing spec/profile functionality still works; never return secrets (API keys) in query methods (masked/omitted at API boundary).",
+      "reason": "No evidence of stable variables, preupgrade/postupgrade hooks, or migration logic. Also no evidence of API key masking/omission at the backend boundary; the provider config type shown does not include secrets, but requirements still call for explicit enforcement at the API boundary and upgrade-safe persistence.",
+      "evidence": [
+        "backend/main.mo (truncated)"
+      ]
+    },
+    {
+      "id": "REQ-19",
+      "requirement": "Instances List page must load and display the caller’s instance metadata by calling the backend controller API; Instance Detail must support sessions/chat persistence; Providers & Gateways must view/update config with API key masked after save; Memory tab must support pin/delete actions that persist; Logs tab paginates with offset/limit.",
+      "reason": "InstancesListPage is static (uses local Date and hardcoded labels) and does not call backend for instance metadata. MemoryTab shows a Trash button but has no handler/mutation to delete/pin or persist changes. ProvidersGatewaysTab has an API key input but the saved config omits apiKey and there is no query to load existing config; masking-after-save behavior is not evidenced.",
+      "evidence": [
+        "frontend/src/pages/V0/InstancesListPage.tsx",
+        "frontend/src/pages/V0/tabs/MemoryTab.tsx",
+        "frontend/src/pages/V0/tabs/ProvidersGatewaysTab.tsx (truncated)",
+        "frontend/src/hooks/v0/useV0Queries.ts"
+      ]
+    },
+    {
+      "id": "REQ-20",
+      "requirement": "Frontend must implement a small API/client + React Query hook layer for all new v0 backend APIs including getMyInstance and getSession (SessionDetail), with consistent cache keys/invalidation and no calls before actor is ready; UI shows loading/error states for each tab.",
+      "reason": "useV0Queries.ts does not include getMyInstance (or create/get instance controller APIs). Also useGetSessionDetail is typed to return Session | null (not a SessionDetail including turns unless Session includes turns), and there is no query for reading provider config (only update).",
+      "evidence": [
+        "frontend/src/hooks/v0/useV0Queries.ts"
+      ]
+    }
+  ],
+  "hallucinated_features": [
+    {
+      "description": "Custom System UI authentication gate and login/sign-out button UI specifically for the v0 pages (RequireV0Auth + LoginButton).",
+      "reason": "BuildRequest requires authenticated calls and UI for the v0 system, but does not explicitly request adding a dedicated auth gate component and login button within the new pages (it could be acceptable, but it is extra beyond the stated UI/route/tab requirements).",
+      "evidence": [
+        "frontend/src/pages/V0/components/RequireV0Auth.tsx",
+        "frontend/src/pages/V0/components/LoginButton.tsx"
+      ]
+    }
+  ],
+  "confidence": 0.62,
+  "changed_files": [
+    "backend/main.mo",
+    "frontend-file-summaries.txt",
+    "frontend/src/App.tsx",
+    "frontend/src/components/layout/SiteLayout.tsx",
+    "frontend/src/hooks/v0/useV0Queries.ts",
+    "frontend/src/pages/V0/InstanceDetailPage.tsx",
+    "frontend/src/pages/V0/InstancesListPage.tsx",
+    "frontend/src/pages/V0/components/LoginButton.tsx",
+    "frontend/src/pages/V0/components/RequireV0Auth.tsx",
+    "frontend/src/pages/V0/tabs/ChatTab.tsx",
+    "frontend/src/pages/V0/tabs/LogsTab.tsx",
+    "frontend/src/pages/V0/tabs/MemoryTab.tsx",
+    "frontend/src/pages/V0/tabs/ProvidersGatewaysTab.tsx",
+    "project_state.json"
+  ]
+}

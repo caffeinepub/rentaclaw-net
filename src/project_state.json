@@ -1,0 +1,303 @@
+{
+  "schemaVersion": "1.0.0",
+  "projectStateVersion": 5,
+  "summary": "Designing RentAClaw.net and now scoping an implementation-ready v0 ICP system (TypeScript/Azle) with a controller canister, per-user instance canister, and React UI asset canister; v0 targets single user + single instance, single external provider, local heartbeat routing, stable memory/session management, config, and logs—future-proofed for multi-tenant/multi-provider.",
+  "architectural_notes": [
+    "Platform hosted on Dfinity Internet Computer (ICP) using canisters as the primary compute/isolation unit.",
+    "Orchestration via a controller canister; user-facing dashboard via a UI canister.",
+    "Secure secrets vault for storing/encrypting provider keys and sensitive configuration.",
+    "Gateway routing layer integrates with external AI gateways/providers (e.g., Cloudflare, Vercel, Together, OpenRouter).",
+    "Tamper-proof logging and analytics pipeline for auditability and cost/usage tracking.",
+    "Auto-upgrade mechanism to keep OpenClaw instances updated with zero maintenance.",
+    "v0 constraints: single user, single OpenClaw instance, one instance canister per user, and one external model provider (OpenAI or Cloudflare AI Gateway).",
+    "Instance canister includes a local rule/template-based Heartbeat engine with confidence scoring plus a router to choose local vs external model.",
+    "External model calls use ICP HTTPS outcalls with normalization, retries/timeouts, and error handling.",
+    "Use Azle stable memory patterns (e.g., StableBTreeMap) for sessions, turns, memory items, config, and rolling logs with upgrade-safe serialization."
+  ],
+  "known_issues": [],
+  "isFixRequest": false,
+  "existing_features": [
+    {
+      "id": "feature-create-a-structured-market-ready-product-specification-section-inside-the-app-e-g-a-product-spec-area-with-navigation-that-covers-product-vision-positioning-core-features-security-model-pricing-plans-4-tiers-technical-architecture-user-journey-marketing-copy-visual-ui-concepts-and-future-roadmap-for-rentaclaw-net",
+      "title": "Create a structured, market-ready product specification section inside the app (e.g., a “Product Spec” area with navigation) that covers: Product Vision & Positioning, Core Features, Security Model, Pricing Plans (4 tiers), Technical Architecture, User Journey, Marketing Copy, Visual/UI Concepts, and Future Roadmap for RentAClaw.net.",
+      "reqIds": [
+        "REQ-1"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-include-a-pricing-page-section-that-presents-exactly-four-tiers-starter-pro-business-enterprise-with-clear-feature-differentiation-and-recommended-price-points-aligned-to-decentralized-compute-economics",
+      "title": "Include a “Pricing” page/section that presents exactly four tiers (Starter, Pro, Business, Enterprise) with clear feature differentiation, and recommended price points aligned to decentralized compute economics.",
+      "reqIds": [
+        "REQ-2"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-a-comparison-vs-vps-hosting-table-that-contrasts-rentaclaw-net-with-traditional-vps-providers-digitalocean-hetzner-aws-across-security-ops-burden-scaling-upgrades-tamper-proofing-and-access-model-no-ssh-root",
+      "title": "Add a “Comparison vs VPS hosting” table that contrasts RentAClaw.net with traditional VPS providers (DigitalOcean, Hetzner, AWS) across security, ops burden, scaling, upgrades, tamper-proofing, and access model (no SSH/root).",
+      "reqIds": [
+        "REQ-3"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-create-a-core-features-section-that-describes-in-detail-each-requested-feature-one-click-openclaw-installation-secure-by-default-architecture-configuration-ui-auto-scaling-via-icp-canisters-zero-maintenance-updates-ai-gateway-support-cloudflare-vercel-together-openrouter-skill-marketplace-team-access-audit-logs-webhook-messaging-integrations-discord-telegram-whatsapp-slack-usage-analytics-cost-tracking",
+      "title": "Create a “Core Features” section that describes, in detail, each requested feature: one-click OpenClaw installation, secure-by-default architecture, configuration UI, auto-scaling via ICP canisters, zero-maintenance updates, AI gateway support (Cloudflare, Vercel, Together, OpenRouter), skill marketplace, team access & audit logs, webhook/messaging integrations (Discord, Telegram, WhatsApp, Slack), usage analytics & cost tracking.",
+      "reqIds": [
+        "REQ-4"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-create-a-security-model-section-explaining-why-icp-canisters-provide-stronger-isolation-than-linux-vms-how-secrets-are-stored-and-encrypted-how-unauthorized-access-is-prevented-how-logs-are-tamper-proof-and-how-high-availability-self-healing-is-achieved",
+      "title": "Create a “Security Model” section explaining: why ICP canisters provide stronger isolation than Linux VMs; how secrets are stored and encrypted; how unauthorized access is prevented; how logs are tamper-proof; and how high availability/self-healing is achieved.",
+      "reqIds": [
+        "REQ-5"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-create-a-technical-architecture-section-with-a-clear-architecture-description-and-diagram-like-representation-textual-or-visual-that-includes-icp-compute-canisters-a-controller-orchestrator-canister-ui-canister-dashboard-secure-secrets-vault-gateway-routing-layer-logging-analytics-pipeline-and-an-auto-upgrade-mechanism",
+      "title": "Create a “Technical Architecture” section with a clear architecture description and diagram-like representation (textual or visual) that includes: ICP compute canisters, a controller/orchestrator canister, UI canister/dashboard, secure secrets vault, gateway routing layer, logging & analytics pipeline, and an auto-upgrade mechanism.",
+      "reqIds": [
+        "REQ-6"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-create-a-user-journey-section-describing-the-end-to-end-onboarding-flow-with-the-exact-sequence-sign-up-click-deploy-openclaw-canister-created-openclaw-auto-configures-user-enters-provider-keys-user-launches-assistant-user-scales-installs-skills",
+      "title": "Create a “User Journey” section describing the end-to-end onboarding flow with the exact sequence: sign up -> click Deploy OpenClaw -> canister created -> OpenClaw auto-configures -> user enters provider keys -> user launches assistant -> user scales/installs skills.",
+      "reqIds": [
+        "REQ-7"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-a-marketing-copy-area-containing-homepage-hero-section-tagline-options-feature-highlights-trust-security-messaging-faq-section-and-the-comparison-table-content-required-elsewhere",
+      "title": "Add a “Marketing Copy” area containing: homepage hero section, tagline options, feature highlights, trust & security messaging, FAQ section, and the comparison table content required elsewhere.",
+      "reqIds": [
+        "REQ-8"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-create-visual-ui-concepts-pages-that-describe-and-optionally-mock-as-static-wireframes-the-requested-ui-areas-dashboard-layout-instance-list-model-routing-ui-skill-marketplace-ui-logs-analytics-ui-and-security-settings-ui",
+      "title": "Create “Visual/UI Concepts” pages that describe (and optionally mock as static wireframes) the requested UI areas: dashboard layout, instance list, model routing UI, skill marketplace UI, logs & analytics UI, and security settings UI.",
+      "reqIds": [
+        "REQ-9"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-create-a-future-roadmap-section-including-multi-tenant-agent-clusters-on-chain-billing-skill-revenue-sharing-bring-your-own-model-support-and-autonomous-agent-scheduling",
+      "title": "Create a “Future Roadmap” section including: multi-tenant agent clusters, on-chain billing, skill revenue sharing, bring-your-own-model support, and autonomous agent scheduling.",
+      "reqIds": [
+        "REQ-10"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-choose-and-apply-a-cohesive-visual-theme-for-the-site-and-spec-pages-colors-typography-spacing-components-with-a-distinct-style-suitable-for-a-security-focused-developer-platform-apply-it-consistently-across-navigation-headings-tables-and-callouts-do-not-use-a-blue-purple-primary-palette",
+      "title": "Choose and apply a cohesive visual theme for the site and spec pages (colors, typography, spacing, components) with a distinct style suitable for a security-focused developer platform; apply it consistently across navigation, headings, tables, and callouts. Do not use a blue/purple primary palette.",
+      "reqIds": [
+        "REQ-12"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-generated-static-brand-marketing-images-and-render-them-in-the-marketing-spec-pages-from-frontend-public-assets-generated-do-not-route-images-through-the-backend",
+      "title": "Add generated static brand/marketing images and render them in the marketing/spec pages from frontend/public/assets/generated (do not route images through the backend).",
+      "reqIds": [
+        "REQ-13"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-a-new-react-area-for-the-v0-system-ui-with-two-screens-1-instances-list-v0-shows-a-single-instance-and-2-instance-detail-with-tabs-chat-sessions-conversation-providers-gateways-config-form-test-connection-memory-list-with-pin-delete-logs-paginated-view",
+      "title": "Add a new React area for the v0 system UI with two screens: (1) Instances List (v0 shows a single instance) and (2) Instance Detail with tabs: Chat (sessions + conversation), Providers & Gateways (config form + test connection), Memory (list with pin/delete), Logs (paginated view).",
+      "reqIds": [
+        "REQ-19"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-a-small-frontend-api-client-react-query-hook-layer-for-the-new-v0-backend-apis-getmyinstance-listsessions-createsession-getsession-sendmessage-getmemory-updateproviderconfig-testproviderconnection-getlogs-using-the-existing-authenticated-actor-pattern",
+      "title": "Implement a small frontend API/client + React Query hook layer for the new v0 backend APIs (getMyInstance, listSessions, createSession, getSession, sendMessage, getMemory, updateProviderConfig, testProviderConnection, getLogs) using the existing authenticated actor pattern.",
+      "reqIds": [
+        "REQ-20"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-navigation-entry-in-the-global-layout-header-to-access-the-new-v0-system-ui-without-disrupting-existing-marketing-spec-routes-and-styling",
+      "title": "Add navigation entry in the global layout header to access the new v0 system UI, without disrupting existing marketing/spec routes and styling.",
+      "reqIds": [
+        "REQ-21"
+      ],
+      "version": 1
+    }
+  ],
+  "new_feature_requests": [
+    {
+      "id": "AR-1",
+      "summary": "Define product vision, positioning, differentiation vs traditional VPS, and target customer segments",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-2",
+      "summary": "One-click OpenClaw installation on ICP (automated canister deployment, environment setup, model routing)",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-3",
+      "summary": "Secure-by-default platform architecture (no SSH/root, encrypted secrets, tamper-proof logs, unauthorized access prevention, HA/self-healing)",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-4",
+      "summary": "Web dashboard UI for instances, models/providers, API keys/secrets, skills, logs, agents",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-5",
+      "summary": "Auto-scaling OpenClaw instances using ICP canisters",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-6",
+      "summary": "Zero-maintenance updates (automatic OpenClaw version upgrades / auto-upgrade mechanism)",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-7",
+      "summary": "Integrated AI gateway support (Cloudflare, Vercel, Together, OpenRouter)",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-8",
+      "summary": "Skill marketplace with one-click skill installation",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-9",
+      "summary": "Team access controls and audit logs",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-10",
+      "summary": "Webhook and messaging integrations (Discord, Telegram, WhatsApp, Slack)",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-11",
+      "summary": "Usage analytics and cost tracking",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-12",
+      "summary": "Pricing model with 4 tiers (Starter/Pro/Business/Enterprise) aligned to ICP compute economics",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-13",
+      "summary": "Technical architecture specification (controller canister, UI canister, secrets vault, gateway routing, logging/analytics pipeline)",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-14",
+      "summary": "End-to-end user onboarding journey specification",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-15",
+      "summary": "Marketing copy set (homepage hero, taglines, feature highlights, trust messaging, VPS comparison table, FAQ)",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-16",
+      "summary": "Visual/UI concepts for dashboard, instance list, model routing, marketplace, logs/analytics, security settings",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-17",
+      "summary": "Future roadmap definition (multi-tenant agent clusters, on-chain billing, skill revenue sharing, BYOM, autonomous scheduling)",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-28",
+      "summary": "Implement a lightweight backend content model to store and serve the product specification content (sections, subsections, and last-updated metadata) so the frontend can render it dynamically and future edits can be made without redeploying the frontend.",
+      "reqIds": [
+        "REQ-11"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-29",
+      "summary": "Define and generate an engineering-grade v0 monorepo skeleton (Azle/TypeScript) for ICP: controller canister + per-user instance canister (local heartbeat engine, router, external model HTTPS outcalls, stable memory sessions/turns/memory/config/logs) + React UI asset canister and deployment/build workflow",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-30",
+      "summary": "Add a v0 \"Controller\" API to the existing Motoko backend (single-actor) that supports a single-user, single-instance model with: (1) create/get instance metadata for the caller, and (2) an internal mapping from caller principal to instance identifier (logical instance, not a separate canister).",
+      "reqIds": [
+        "REQ-14"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-31",
+      "summary": "Implement a v0 \"Instance\" subsystem inside the existing Motoko backend that provides persistent data models and CRUD operations for: sessions, turns (messages), memory items, instance config (provider/gateway/local engine config), and rolling logs.",
+      "reqIds": [
+        "REQ-15"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-32",
+      "summary": "Add Instance public APIs to the Motoko backend (names can be idiomatic Motoko but must cover the following behaviors): init instance config, create session (optional title), list sessions, get session detail (including turns), send message, get memory, update provider config, test provider connection (placeholder), and get logs (offset/limit).",
+      "reqIds": [
+        "REQ-16"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-33",
+      "summary": "Implement the v0 `send_message` flow in the Motoko backend with a built-in Local Heartbeat Engine and a Router that chooses between local and external responses. For v0, the External Model Engine can be a safe placeholder (no real outcalls) but must have the interface and error-handling shape needed for future HTTPS outcalls.",
+      "reqIds": [
+        "REQ-17"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-34",
+      "summary": "Make v0 instance/session/memory/config/logs data upgrade-safe by persisting it in stable storage, and add conditional migration logic if the current project has existing stable state that would be impacted by introducing new stable variables.",
+      "reqIds": [
+        "REQ-18"
+      ],
+      "status": "pending"
+    }
+  ],
+  "gameProjectType": "none",
+  "projectName": "RentAClaw.net",
+  "clarification_mode": "instant",
+  "clarification_rounds": 0
+}

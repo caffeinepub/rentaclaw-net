@@ -1,0 +1,70 @@
+{
+  "kind": "feature_evidence_report",
+  "features": [
+    {
+      "featureId": "feature-add-a-new-react-area-for-the-v0-system-ui-with-two-screens-1-instances-list-v0-shows-a-single-instance-and-2-instance-detail-with-tabs-chat-sessions-conversation-providers-gateways-config-form-test-connection-memory-list-with-pin-delete-logs-paginated-view",
+      "featureTitle": "Add a new React area for the v0 system UI with two screens: (1) Instances List (v0 shows a single instance) and (2) Instance Detail with tabs: Chat (sessions + conversation), Providers & Gateways (config form + test connection), Memory (list with pin/delete), Logs (paginated view).",
+      "files": [
+        "frontend/src/App.tsx",
+        "frontend/src/pages/V0/InstanceDetailPage.tsx",
+        "frontend/src/pages/V0/InstancesListPage.tsx",
+        "frontend/src/pages/V0/components/LoginButton.tsx",
+        "frontend/src/pages/V0/components/RequireV0Auth.tsx",
+        "frontend/src/pages/V0/tabs/ChatTab.tsx",
+        "frontend/src/pages/V0/tabs/LogsTab.tsx",
+        "frontend/src/pages/V0/tabs/MemoryTab.tsx",
+        "frontend/src/pages/V0/tabs/ProvidersGatewaysTab.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-19"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-implement-a-small-frontend-api-client-react-query-hook-layer-for-the-new-v0-backend-apis-getmyinstance-listsessions-createsession-getsession-sendmessage-getmemory-updateproviderconfig-testproviderconnection-getlogs-using-the-existing-authenticated-actor-pattern",
+      "featureTitle": "Implement a small frontend API/client + React Query hook layer for the new v0 backend APIs (getMyInstance, listSessions, createSession, getSession, sendMessage, getMemory, updateProviderConfig, testProviderConnection, getLogs) using the existing authenticated actor pattern.",
+      "files": [
+        "frontend/src/hooks/v0/useV0Queries.ts"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-20"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-add-navigation-entry-in-the-global-layout-header-to-access-the-new-v0-system-ui-without-disrupting-existing-marketing-spec-routes-and-styling",
+      "featureTitle": "Add navigation entry in the global layout header to access the new v0 system UI, without disrupting existing marketing/spec routes and styling.",
+      "files": [
+        "frontend/src/components/layout/SiteLayout.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-21"
+      ],
+      "confidence": "high"
+    }
+  ]
+}
